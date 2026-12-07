@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ujian Online Pesantren</title>
@@ -31,8 +30,8 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<script id="data" type="application/json">{"pin":"","log":"","kelas":[{"n":"1 MTs","k":"M1X7"},{"n":"2 MTs","k":"M2K4"},{"n":"3 MTs","k":"M3R9"},{"n":"1 Aliyah","k":"A1P2"},{"n":"2 Aliyah","k":"A2T6"},{"n":"3 Aliyah","k":"A3W8"}],"exams":[]}</script>
+<div id="app" class=""></div>
+<script id="data" type="application/json">{"pin":"313313","log":"https://docs.google.com/forms/d/e/1FAIpQLSe4GtEO12DLQ0aJgQW9IJlekQ9J2AnedWZ4BfqxCMYFHwSAcg/viewform?usp=pp_url&entry.725573395=Test","kelas":[{"n":"1 MTs","k":"M1X7"},{"n":"2 MTs","k":"M2K4"},{"n":"3 MTs","k":"M3R9"},{"n":"1 Aliyah","k":"A1P2"},{"n":"2 Aliyah","k":"A2T6"},{"n":"3 Aliyah","k":"A3W8"}],"exams":[]}</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
@@ -192,5 +191,6 @@ document.addEventListener('contextmenu',e=>{if(S&&S.active)e.preventDefault()});
 window.addEventListener('hashchange',()=>location.reload());
 home();flush();
 </script>
-</body>
-</html>
+
+
+</body></html>
