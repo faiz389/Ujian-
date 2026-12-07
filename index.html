@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="id">
-<head>
+<html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ujian Online Pesantren</title>
@@ -31,8 +30,8 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<script id="data" type="application/json">{"pin":"","exams":[]}</script>
+<div id="app" class=""></div>
+<script id="data" type="application/json">{"pin":"313313","exams":[{"id":"mxd0ceqb","title":"Nahwu 2 mts","url":"https://docs.google.com/forms/d/e/1FAIpQLSduTyg0JuOg25tPMQMUuYDYuIPoNyEflsdEtnTAzIYxx7nCrw/viewform?usp=dialog&embedded=true","max":3,"pin":"313313","dur":20,"open":1796632020000,"close":1796633280000}]}</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
 const app=document.getElementById('app');
@@ -154,5 +153,6 @@ document.addEventListener('visibilitychange',()=>{
 document.addEventListener('contextmenu',e=>{if(S&&S.active)e.preventDefault()});
 home();
 </script>
-</body>
-</html>
+
+
+</body></html>
