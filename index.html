@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="id"><head>
+<html lang="id">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ujian Online Pesantren</title>
@@ -27,11 +28,12 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 .big{font-size:2.2rem;font-weight:700;color:var(--bad)}
 .msg{color:var(--bad);font-size:.9rem;min-height:1.2em}
 .code{font:600 1.05rem ui-monospace,monospace;background:var(--card);border:1px dashed var(--bd);padding:10px;border-radius:10px;margin:12px 0}
+@media print{body{display:none!important}}
 </style>
 </head>
 <body>
-<div id="app" class=""></div>
-<script id="data" type="application/json">{"pin":"313313","log":"https://docs.google.com/forms/d/e/1FAIpQLSe4GtEO12DLQ0aJgQW9IJlekQ9J2AnedWZ4BfqxCMYFHwSAcg/viewform?usp=pp_url&entry.725573395=Test","kelas":[{"n":"1 MTs","k":"M1T1"},{"n":"2 MTs","k":"M2T2"},{"n":"3 MTs","k":"M3T3"},{"n":"1 Aliyah","k":"A1H1"},{"n":"2 Aliyah","k":"A2H2"},{"n":"3 Aliyah","k":"A3H3"}],"exams":[{"id":"mxdddjxm","title":"Fiqih kls. 1mts","kelas":0,"url":"https://docs.google.com/forms/d/e/1FAIpQLSebZWRHizdEAMrWAx0Vl31mV-vIku2GE0i5F0k77wevCpHzeg/viewform?usp=dialog&embedded=true","max":3,"pin":"313313","dur":50,"open":0,"close":0},{"id":"mxddidmy","title":"Fiqih kls. 2mts","kelas":1,"url":"https://docs.google.com/forms/d/e/1FAIpQLSdaLXScQjl363QesR1S0SeWfZBRhpGnUJs4_4ciIGFALf0eGA/viewform?usp=dialog&embedded=true","max":3,"pin":"313313","dur":50,"open":0,"close":0},{"id":"mxddl97m","title":"Tarikh kls. 1mts","kelas":0,"url":"https://docs.google.com/forms/d/e/1FAIpQLSebZWRHizdEAMrWAx0Vl31mV-vIku2GE0i5F0k77wevCpHzeg/viewform?usp=dialog&embedded=true","max":3,"pin":"313313","dur":50,"open":0,"close":0},{"id":"mxddnw29","title":"Tarikh kls. 2mts","kelas":1,"url":"https://docs.google.com/forms/d/e/1FAIpQLSc4bvHHUYR3Tt9rvED1zQ1I1aM_rG-ZxPOuiGBb0nzbbYxFAg/viewform?usp=dialog&embedded=true","max":3,"pin":"313313","dur":50,"open":0,"close":0}]}</script>
+<div id="app"></div>
+<script id="data" type="application/json">{"pin":"","log":"","kelas":[{"n":"1 MTs","k":"M1X7"},{"n":"2 MTs","k":"M2K4"},{"n":"3 MTs","k":"M3R9"},{"n":"1 Aliyah","k":"A1P2"},{"n":"2 Aliyah","k":"A2T6"},{"n":"3 Aliyah","k":"A3W8"}],"exams":[]}</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
@@ -54,6 +56,7 @@ async function flush(){
 function slog(ev){sendLog(S.nm+' | '+S.kl+' | '+S.e.title+' | '+ev)}
 
 function home(){
+  const w0=$('wm');if(w0)w0.remove();
   app.className='';let h;
   if(!U){
     h=`<h1>Ujian Online</h1><p>Isi nama dan kode kelas dari guru.</p><div class="card"><label for="nm">Nama lengkap</label><input id="nm" autocomplete="off"><label for="kd">Kode kelas</label><input id="kd" autocomplete="off" autocapitalize="characters"><div class="msg" id="m">${esc(note)}</div><button id="lg">Masuk</button></div>`;
@@ -76,6 +79,7 @@ function home(){
   if($('add'))$('add').onclick=addExam;
   if($('cx'))$('cx').onclick=()=>{editId=null;home()};
   if($('sv'))$('sv').onclick=saveSettings;
+  if($('im'))$('im').onchange=e=>importOld(e.target.files[0]);
   if($('gb'))$('gb').onclick=()=>{const v=$('gp').value;
     if(!v){$('gm').textContent='Isi PIN.';return}
     if(!D.pin){D.pin=v;isAdmin=true;home()}else if(v===D.pin){isAdmin=true;home()}else $('gm').textContent='PIN salah.'};
@@ -89,12 +93,14 @@ function adminPanel(){
   return `<div class="card"><h2>Panel guru</h2><div class="msg" id="am"></div><p>Setiap perubahan diunduh sebagai file index.html baru, lalu diunggah ulang ke GitHub.</p>
   <h2 style="margin-top:14px">Pengaturan</h2>${kl}
   <label for="lgk">Link pencatat pelanggaran (link terisi otomatis dari Google Form catatan)</label><input id="lgk" inputmode="url" value="${esc(D.log||'')}">
-  <button id="sv" style="margin-top:12px">Simpan pengaturan</button></div>
+  <button id="sv" style="margin-top:12px">Simpan pengaturan</button>
+  <label for="im">Impor data dari file index.html lama (sekali saja)</label><input id="im" type="file">
+  </div>
   <div class="card"><h2>${E?'Ubah ujian':'Tambah ujian'}</h2>
   <label for="t">Judul ujian (mapel)</label><input id="t" value="${esc(v('title',''))}">
   <label for="k">Kelas</label><select id="k">${op}</select>
   <label for="u">Link Google Form</label><input id="u" inputmode="url" value="${esc(v('url',''))}">
-  <label for="x">Batas pelanggaran sebelum terkunci</label><input id="x" type="number" min="1" value="${esc(v('max',3))}">
+  <label for="x">Batas pelanggaran sebelum ujian ditutup (pelanggaran 1 = peringatan, 2 dan seterusnya = dikunci sementara, batas = ditutup)</label><input id="x" type="number" min="1" value="${esc(v('max',3))}">
   <label for="d">Durasi pengerjaan (menit, kosongkan jika tanpa batas)</label><input id="d" type="number" min="1" value="${esc(v('dur',0)||'')}">
   <label for="o">Dibuka pada (kosongkan jika kapan saja)</label><input id="o" type="datetime-local" value="${toLocal(v('open',0))}">
   <label for="cl">Ditutup pada</label><input id="cl" type="datetime-local" value="${toLocal(v('close',0))}">
@@ -139,39 +145,80 @@ function tick(){
 function finish(msg,ev){
   if(S){S.active=false;clearInterval(S.iv);st.set('dn:'+S.tk,'1');slog(ev)}
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  document.querySelectorAll('.ov').forEach(o=>o.remove());app.className='';
+  document.querySelectorAll('.ov').forEach(o=>o.remove());app.className='';{const w=$('wm');if(w)w.remove()}
   app.innerHTML=`<div class="ov"><div class="big">Selesai</div><p>${esc(msg)}</p><button id="hb">Kembali</button></div>`;
   $('hb').onclick=home;
 }
 function start(id){
   const e=D.exams.find(x=>x.id===id);if(!e||!U||e.kelas!==U.ki)return;
   const s0=status(e);if(s0){note=s0;home();return}
-  S={e,nm:U.nm,kl:D.kelas[U.ki].n,count:+(st.get('ct:'+id)||0),locked:st.get('lk:'+id)==='1',active:true};
+  S={e,nm:U.nm,kl:D.kelas[U.ki].n,count:+(st.get('ct:'+id)||0),lk:+(st.get('lk:'+id)||0),base:{},active:true};
   S.tk='tm:'+id+':'+U.nm.toLowerCase();
   if(st.get('dn:'+S.tk)==='1'){S=null;note='Ujian ini sudah Anda selesaikan.';home();return}
   let t0=+st.get(S.tk);if(!t0){t0=Date.now();st.set(S.tk,String(t0));slog('MULAI')}
   S.end=Math.min(e.dur?t0+e.dur*60000:Infinity,e.close||Infinity);
   if(S.end<=Date.now()){finish('Waktu ujian sudah habis.','WAKTU HABIS');return}
   S.iv=setInterval(tick,1000);
-  if(S.locked)return lock();
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}
   exam();
+  if(S.lk)tier();
+  setTimeout(szCheck,1500);
 }
 function exam(){
   app.className='exam';
   app.innerHTML=`<div class="bar"><span>${esc(S.nm)} · ${esc(S.kl)}</span><span>${isFinite(S.end)?'Sisa <b id="tm" style="color:var(--tx)">--:--</b> · ':''}Pelanggaran: <b id="c">${S.count}</b>/${S.e.max}</span></div><iframe id="f" title="Soal ujian"></iframe><div class="bar"><span>Setelah mengirim jawaban, tekan selesai.</span><button class="sec" id="fin" style="color:var(--tx)">Selesai</button></div>`;
   $('f').src=S.e.url;
   $('fin').onclick=()=>finish('Terima kasih. Pastikan jawaban Anda sudah terkirim.','SELESAI');
+  wm();
 }
-function lock(){
-  app.className='';
+function tier(){S.pend=false;document.querySelectorAll('.ov').forEach(o=>o.remove());if(S.lk===0)warn();else lockScreen(S.lk===2)}
+function violate(why,now){
+  if(!S||!S.active||S.lk)return;
+  const t=Date.now();if(t-(S.lv||0)<1500)return;S.lv=t;
+  S.count++;S.lk=S.count>=S.e.max?2:S.count>=2?1:0;
+  st.set('ct:'+S.e.id,String(S.count));st.set('lk:'+S.e.id,String(S.lk));
+  slog('PELANGGARAN '+S.count+'/'+S.e.max+' ('+why+')'+(S.lk===2?' - DITUTUP otomatis':S.lk===1?' - DIKUNCI sementara':''));
+  const c=$('c');if(c)c.textContent=S.count;
+  if(now||!document.hidden)tier();else S.pend=true;
+}
+function lockScreen(fin){
+  if(fin){app.className='';app.innerHTML='';const w=$('wm');if(w)w.remove()}
   const code=btoa(unescape(encodeURIComponent(S.nm+'|'+S.e.id+'|'+Date.now()))).slice(-10).toUpperCase();
-  app.innerHTML=`<div class="ov"><div class="big">Ujian ditutup</div><p>${esc(S.nm)} (${esc(S.kl)}) meninggalkan halaman ujian ${S.count} kali. Jawaban yang belum terkirim tidak tersimpan.</p><div class="code">${esc(stamp())} · ${esc(code)}</div><p>Tunjukkan layar ini kepada guru.</p>
-  <label for="pn">PIN guru</label><input id="pn" type="password"><div class="msg" id="pm"></div><button id="ub">Buka kunci</button></div>`;
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="big">${fin?'Ujian ditutup':'Ujian dikunci'}</div><p>${esc(S.nm)} (${esc(S.kl)}) melanggar ${S.count} kali. ${fin?'Ujian ditutup otomatis dan jawaban yang belum terkirim tidak tersimpan.':'Minta pengawas memasukkan PIN untuk melanjutkan.'}</p><div class="code">${esc(stamp())} · ${esc(code)}</div><label for="pn">PIN guru</label><input id="pn" type="password"><div class="msg" id="pm"></div><button id="ub">Buka kunci</button>`;
+  document.body.appendChild(o);
   $('ub').onclick=()=>{
-    if($('pn').value===S.e.pin){S.count=0;S.locked=false;st.set('ct:'+S.e.id,'0');st.set('lk:'+S.e.id,'0');slog('KUNCI DIBUKA guru');exam()}
-    else $('pm').textContent='PIN salah.';
+    if($('pn').value!==S.e.pin){$('pm').textContent='PIN salah.';return}
+    S.lk=0;if(fin)S.count=Math.max(0,S.e.max-1);
+    st.set('ct:'+S.e.id,String(S.count));st.set('lk:'+S.e.id,'0');
+    slog(fin?'DIBUKA ULANG guru (sisa 1 kesempatan)':'KUNCI DIBUKA guru');
+    o.remove();if(fin)exam();else{const c=$('c');if(c)c.textContent=S.count}
   };
+}
+function szCheck(){
+  if(!S||!S.active||S.lk)return;
+  const o=innerWidth>innerHeight?'l':'p',co=matchMedia('(pointer:coarse)').matches;
+  const b=S.base[o]||(S.base[o]={w:Math.max(innerWidth,co?screen.width*0.9:0),h:Math.max(innerHeight,co?screen.height*0.8:0)});
+  b.w=Math.max(b.w,innerWidth);b.h=Math.max(b.h,innerHeight);
+  const small=innerWidth<b.w*0.75||innerHeight<b.h*0.7;
+  if(small&&!S.shr){S.shr=true;violate('layar menyusut: split-screen atau jendela mengambang',true)}
+  else if(!small)S.shr=false;
+}
+function wm(){
+  const old=$('wm');if(old)old.remove();
+  const t=esc(S.nm+' · '+S.kl),sv=`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="190"><text x="10" y="105" transform="rotate(-25 140 95)" font-family="sans-serif" font-size="17" fill="gray" fill-opacity="0.25">${t}</text></svg>`;
+  const d=document.createElement('div');d.id='wm';
+  d.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none;background-image:url("data:image/svg+xml,'+encodeURIComponent(sv)+'")';
+  document.body.appendChild(d);
+}
+function importOld(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{
+    const m=String(r.result).match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/),o=JSON.parse(m[1]);
+    if(Array.isArray(o.kelas)&&o.kelas.length===D.kelas.length)D.kelas=o.kelas;
+    D.exams=o.exams||[];D.pin=o.pin||D.pin;D.log=o.log||'';save();
+  }catch(e){alert0('File tidak dikenali. Pilih file index.html lama Anda.')}};
+  r.readAsText(f);
 }
 function warn(){
   const o=document.createElement('div');o.className='ov';
@@ -179,18 +226,18 @@ function warn(){
   o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o);
 }
 document.addEventListener('visibilitychange',()=>{
-  if(!S||!S.active||S.locked)return;
-  if(document.hidden){
-    S.count++;st.set('ct:'+S.e.id,String(S.count));slog('PELANGGARAN '+S.count+'/'+S.e.max);
-    if(S.count>=S.e.max){S.locked=true;st.set('lk:'+S.e.id,'1');slog('DITUTUP otomatis: batas pelanggaran tercapai')}
-  }else{
-    if(S.locked)lock();else{const c=$('c');if(c)c.textContent=S.count;warn()}
-  }
+  if(!S||!S.active)return;
+  if(document.hidden)violate('pindah aplikasi atau tab',false);
+  else if(S.pend)tier();
 });
+window.addEventListener('blur',()=>{
+  if(!S||!S.active||S.lk)return;clearTimeout(S.bt);
+  S.bt=setTimeout(()=>{if(!document.hidden&&!document.hasFocus())violate('jendela kehilangan fokus: layar terbagi atau jendela mengambang',true)},500);
+});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(szCheck,1000)});
 document.addEventListener('contextmenu',e=>{if(S&&S.active)e.preventDefault()});
 window.addEventListener('hashchange',()=>location.reload());
 home();flush();
 </script>
-
-
-</body></html>
+</body>
+</html>
