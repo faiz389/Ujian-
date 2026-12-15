@@ -179,4 +179,4 @@ jobs:
       - name: Terbitkan APK
         run: |
           cp app/build/outputs/apk/release/app-release.apk UjianSantri.apk
-          gh release create "apk-${{ github.run_number }}" UjianSantri.apk --repo "${{ github.repository }}" -# siap-title "Ujian Santri ${{ github.run_number }}" --notes "Aplikasi ujian santri untuk Android"
+          gh release create "apk-${{ github.run_number }}" UjianSantri.apk --repo "${{ github.repository }}" --title "Ujian Santri ${{ github.run_number }}" --notes "Aplikasi ujian santri untuk Android"
