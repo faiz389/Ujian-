@@ -1,0 +1,192 @@
+name: Bangun APK Ujian PP.DHI
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: https://faiz389.github.io/Ujian-/
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Pulihkan kunci penandatangan
+        uses: actions/cache@v4
+        with:
+          path: ujian.jks
+          key: ujian-keystore-v1
+      - name: Buat proyek aplikasi
+        run: |
+          set -e
+          mkdir -p app/src/main/java/id/pesantren/ujian app/src/main/res/drawable
+          cat > settings.gradle <<'EOF_FILE'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "UjianPPDHI"
+          include ':app'
+          EOF_FILE
+          cat > build.gradle <<'EOF_FILE'
+          plugins { id 'com.android.application' version '8.5.2' apply false }
+          EOF_FILE
+          cat > gradle.properties <<'EOF_FILE'
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=false
+          EOF_FILE
+          cat > app/build.gradle <<'EOF_FILE'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'id.pesantren.ujian'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'id.pesantren.ujian'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 2
+                  versionName '1.1'
+              }
+              signingConfigs {
+                  release {
+                      storeFile rootProject.file('ujian.jks')
+                      storePassword 'ujian123'
+                      keyAlias 'ujian'
+                      keyPassword 'ujian123'
+                  }
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig signingConfigs.release
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF_FILE
+          cat > app/src/main/AndroidManifest.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="Ujian PP.DHI"
+                  android:icon="@drawable/ic_launcher"
+                  android:allowBackup="false"
+                  android:usesCleartextTraffic="false"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTask"
+                      android:resizeableActivity="false"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF_FILE
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#1F6F4A"
+                  android:pathData="M24,0h60a24,24 0 0 1 24,24v60a24,24 0 0 1 -24,24h-60a24,24 0 0 1 -24,-24v-60a24,24 0 0 1 24,-24z"/>
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M54,34C46,28 36,27 26,29L26,76C36,74 46,75 54,81C62,75 72,74 82,76L82,29C72,27 62,28 54,34Z"/>
+              <path
+                  android:fillColor="#1F6F4A"
+                  android:pathData="M52,38L56,38L56,76L52,76Z"/>
+          </vector>
+          EOF_FILE
+          cat > app/src/main/java/id/pesantren/ujian/MainActivity.java <<'EOF_FILE'
+          package id.pesantren.ujian;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import android.webkit.CookieManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+              private static final String START_URL = "__URL__";
+              private WebView w;
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  w = new WebView(this);
+                  setContentView(w);
+                  WebSettings s = w.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowFileAccess(false);
+                  s.setUserAgentString(s.getUserAgentString() + " UjianApp/2");
+                  CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
+                  w.setWebChromeClient(new WebChromeClient());
+                  w.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                          if (!r.isForMainFrame()) return false;
+                          String host = r.getUrl().getHost();
+                          return host == null || !(host.endsWith("github.io") || host.endsWith("google.com"));
+                      }
+                  });
+                  w.loadUrl(START_URL);
+                  try {
+                      startLockTask();
+                  } catch (Exception e) {
+                  }
+              }
+
+              private void leave() {
+                  if (w != null) {
+                      w.evaluateJavascript("window.__nativeLeave&&window.__nativeLeave()", null);
+                  }
+              }
+
+              @Override
+              protected void onPause() {
+                  super.onPause();
+                  leave();
+              }
+
+              @Override
+              public void onMultiWindowModeChanged(boolean m) {
+                  super.onMultiWindowModeChanged(m);
+                  if (m) leave();
+              }
+
+              @Override
+              public void onBackPressed() {
+              }
+          }
+          EOF_FILE
+          sed -i "s|__URL__|$APP_URL|" app/src/main/java/id/pesantren/ujian/MainActivity.java
+          [ -f ujian.jks ] || keytool -genkeypair -keystore ujian.jks -alias ujian -keyalg RSA -keysize 2048 -validity 10000 -storepass ujian123 -keypass ujian123 -dname "CN=Ujian PP.DHI"
+      - name: Bangun APK
+        run: gradle assembleRelease --no-daemon
+      - name: Terbitkan APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk UjianPP-DHI.apk
+          gh release create "ppdhi-${{ github.run_number }}" UjianPP-DHI.apk --repo "${{ github.repository }}" --title "Ujian PP.DHI ${{ github.run_number }}" --notes "Aplikasi Ujian PP.DHI untuk Android"
