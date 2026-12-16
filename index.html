@@ -141,6 +141,7 @@ function tick(){
   const t=$('tm');if(t&&isFinite(r)){const m=Math.floor(r/60000),s=Math.floor(r%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0')}
 }
 function finish(msg,ev){
+  if(window.Android&&Android.done)Android.done();
   if(S){S.active=false;clearInterval(S.iv);st.set('dn:'+S.tk,'1');slog(ev)}
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   document.querySelectorAll('.ov').forEach(o=>o.remove());app.className='';{const w=$('wm');if(w)w.remove()}
@@ -164,8 +165,10 @@ function start(id){
 }
 function exam(){
   app.className='exam';
-  app.innerHTML=`<div class="bar"><span>${esc(S.nm)} · ${esc(S.kl)}</span><span>${isFinite(S.end)?'Sisa <b id="tm" style="color:var(--tx)">--:--</b> · ':''}Pelanggaran: <b id="c">${S.count}</b>/${S.e.max}</span></div><iframe id="f" title="Soal ujian"></iframe><div class="bar"><span>Setelah mengirim jawaban, tekan selesai.</span><button class="sec" id="fin" style="color:var(--tx)">Selesai</button></div>`;
+  app.innerHTML=`<div class="bar"><span>${esc(S.nm)} · ${esc(S.kl)}</span><span>${isFinite(S.end)?'Sisa <b id="tm" style="color:var(--tx)">--:--</b> · ':''}Pelanggaran: <b id="c">${S.count}</b>/${S.e.max}</span></div><iframe id="f" title="Soal ujian"></iframe><div class="bar"><span>Setelah mengirim jawaban, tekan selesai.</span><button class="sec" id="rl" style="color:var(--tx)">Muat ulang soal</button> <button class="sec" id="fin" style="color:var(--tx)">Selesai</button></div>`;
   $('f').src=S.e.url;
+  if(window.Android&&Android.start)Android.start();
+  $('rl').onclick=()=>{$('f').src=S.e.url};
   $('fin').onclick=()=>finish('Terima kasih. Pastikan jawaban Anda sudah terkirim.','SELESAI');
   wm();
 }
@@ -180,6 +183,7 @@ function violate(why,now){
   if(now||!document.hidden)tier();else S.pend=true;
 }
 function lockScreen(fin){
+  if(fin&&window.Android&&Android.done)Android.done();
   if(fin){app.className='';app.innerHTML='';const w=$('wm');if(w)w.remove()}
   const code=btoa(unescape(encodeURIComponent(S.nm+'|'+S.e.id+'|'+Date.now()))).slice(-10).toUpperCase();
   const o=document.createElement('div');o.className='ov';o.id='lkf';
