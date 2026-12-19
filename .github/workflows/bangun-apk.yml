@@ -117,7 +117,9 @@ jobs:
           package id.pesantren.ujian;
 
           import android.app.Activity;
+          import android.app.ActivityManager;
           import android.os.Bundle;
+          import android.os.Handler;
           import android.view.WindowManager;
           import android.webkit.CookieManager;
           import android.webkit.JavascriptInterface;
@@ -130,32 +132,80 @@ jobs:
           public class MainActivity extends Activity {
               private static final String START_URL = "__URL__";
               private WebView w;
-              private boolean pinned = false;
+              private final Handler h = new Handler();
+              private volatile boolean examActive = false;
+              private volatile boolean pendingPin = false;
 
               public class Bridge {
                   @JavascriptInterface
                   public void start() {
+                      examActive = true;
                       runOnUiThread(new Runnable() {
-                          public void run() {
-                              if (pinned) return;
-                              try { startLockTask(); pinned = true; } catch (Exception e) { }
-                          }
+                          public void run() { startPin(); }
                       });
                   }
 
                   @JavascriptInterface
                   public void done() {
+                      examActive = false;
+                      pendingPin = false;
                       runOnUiThread(new Runnable() {
                           public void run() { unpin(); }
                       });
                   }
               }
 
-              private void unpin() {
-                  if (!pinned) return;
-                  try { stopLockTask(); } catch (Exception e) { }
-                  pinned = false;
+              private boolean isPinned() {
+                  ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                  return am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
               }
+
+              private void startPin() {
+                  if (isPinned()) { pendingPin = false; return; }
+                  pendingPin = true;
+                  try {
+                      startLockTask();
+                  } catch (Exception e) {
+                      pendingPin = false;
+                      exitExam();
+                  }
+              }
+
+              private void unpin() {
+                  try { stopLockTask(); } catch (Exception e) { }
+              }
+
+              private void leave() {
+                  if (w != null && !pendingPin) {
+                      w.evaluateJavascript("window.__nativeLeave&&window.__nativeLeave()", null);
+                  }
+              }
+
+              // Semat dibatalkan atau dilepas saat ujian berjalan: catat, lalu tutup aplikasi.
+              private void exitExam() {
+                  examActive = false;
+                  pendingPin = false;
+                  if (w != null) {
+                      w.evaluateJavascript("window.__nativeQuit&&window.__nativeQuit()", null);
+                  }
+                  h.postDelayed(new Runnable() {
+                      public void run() {
+                          unpin();
+                          finishAndRemoveTask();
+                      }
+                  }, 1500);
+              }
+
+              private Runnable checkPin = new Runnable() {
+                  public void run() {
+                      if (!examActive || !pendingPin) return;
+                      if (isPinned()) {
+                          pendingPin = false;
+                      } else {
+                          exitExam();
+                      }
+                  }
+              };
 
               @Override
               protected void onCreate(Bundle b) {
@@ -168,7 +218,7 @@ jobs:
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
                   s.setAllowFileAccess(false);
-                  s.setUserAgentString(s.getUserAgentString() + " UjianApp/3");
+                  s.setUserAgentString(s.getUserAgentString() + " UjianApp/6");
                   CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
                   w.setWebChromeClient(new WebChromeClient());
                   w.setWebViewClient(new WebViewClient() {
@@ -183,9 +233,18 @@ jobs:
                   w.loadUrl(START_URL);
               }
 
-              private void leave() {
-                  if (w != null) {
-                      w.evaluateJavascript("window.__nativeLeave&&window.__nativeLeave()", null);
+              @Override
+              public void onWindowFocusChanged(boolean f) {
+                  super.onWindowFocusChanged(f);
+                  // Dialog konfirmasi semat sudah ditutup dan layar kembali ke aplikasi
+                  if (f && pendingPin) h.postDelayed(checkPin, 1000);
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (examActive && !pendingPin && !isPinned()) {
+                      exitExam();
                   }
               }
 
