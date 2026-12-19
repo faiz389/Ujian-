@@ -269,6 +269,7 @@ window.addEventListener('blur',()=>{
 });
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(szCheck,1000)});
 window.__nativeLeave=()=>violate('keluar dari aplikasi',false);
+window.__nativeQuit=()=>{if(S&&S.active)slog('SEMAT DIBATALKAN: aplikasi ditutup');};
 setInterval(()=>{if(S&&S.active&&S.lk===2&&!$('lkf'))lockScreen(true)},800);
 document.addEventListener('contextmenu',e=>{if(S&&S.active)e.preventDefault()});
 window.addEventListener('hashchange',()=>location.reload());
