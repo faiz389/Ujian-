@@ -240,13 +240,7 @@ jobs:
                   if (f && pendingPin) h.postDelayed(checkPin, 1000);
               }
 
-              @Override
-              protected void onResume() {
-                  super.onResume();
-                  if (examActive && !pendingPin && !isPinned()) {
-                      exitExam();
-                  }
-              }
+              
 
               @Override
               protected void onPause() {
