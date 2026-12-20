@@ -142,10 +142,26 @@ function save(){
 }
 function alert0(t){const m=$('am')||$('m');if(m){m.textContent=t;m.scrollIntoView({block:'center'})}}
 
+function remain(){
+  const n=Date.now();let r=Infinity;
+  if(S.e.dur)r=Math.min(r,S.e.dur*60000-S.used);
+  if(S.e.close)r=Math.min(r,S.e.close-n);
+  return r;
+}
+function begin(){
+  if(!S||!S.active||S.started)return;
+  S.started=true;S.last=Date.now();
+  if(!+st.get(S.tk)){st.set(S.tk,String(Date.now()));slog('MULAI')}
+}
+window.__nativePinned=()=>{if(S&&S.active&&!S.started)begin()};
 function tick(){
-  if(!S||!S.active)return;const r=S.end-Date.now();
+  if(!S||!S.active||!S.started)return;
+  const n=Date.now();
+  if(!document.hidden){S.used+=n-S.last;st.set('us:'+S.tk,String(Math.floor(S.used)))}
+  S.last=n;
+  const r=remain();
   if(r<=0){finish('Waktu ujian habis.','WAKTU HABIS');return}
-  const t=$('tm');if(t&&isFinite(r)){const m=Math.floor(r/60000),s=Math.floor(r%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0')}
+  const t=$('tm');if(t&&isFinite(r)){const m=Math.floor(r/60000),s2=Math.floor(r%60000/1000);t.textContent=m+':'+String(s2).padStart(2,'0')}
 }
 function finish(msg,ev){
   if(window.Android&&Android.done)Android.done();
@@ -161,9 +177,9 @@ function start(id){
   S={e,nm:U.nm,kl:D.kelas[U.ki].n,count:+(st.get('ct:'+id)||0),lk:(+(st.get('lk:'+id)||0)?2:0),base:{},active:true};
   S.tk='tm:'+id+':'+U.nm.toLowerCase();
   if(st.get('dn:'+S.tk)==='1'){S=null;note='Ujian ini sudah Anda selesaikan.';home();return}
-  let t0=+st.get(S.tk);if(!t0){t0=Date.now();st.set(S.tk,String(t0));slog('MULAI')}
-  S.end=Math.min(e.dur?t0+e.dur*60000:Infinity,e.close||Infinity);
-  if(S.end<=Date.now()){finish('Waktu ujian sudah habis.','WAKTU HABIS');return}
+  S.used=+st.get('us:'+S.tk)||0;S.last=Date.now();S.started=!window.Android;
+  if(S.started)begin();
+  if(remain()<=0){finish('Waktu ujian sudah habis.','WAKTU HABIS');return}
   S.iv=setInterval(tick,1000);
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}
   exam();
@@ -172,7 +188,7 @@ function start(id){
 }
 function exam(){
   app.className='exam';
-  app.innerHTML=`<div class="bar"><span>${esc(S.nm)} · ${esc(S.kl)}</span><span>${isFinite(S.end)?'Sisa <b id="tm" style="color:var(--tx)">--:--</b> · ':''}Pelanggaran: <b id="c">${S.count}</b>/${S.e.max}</span></div><iframe id="f" title="Soal ujian"></iframe><div class="bar"><span>Setelah mengirim jawaban, tekan selesai.</span><button class="sec" id="rl" style="color:var(--tx)">Muat ulang soal</button> <button class="sec" id="fin" style="color:var(--tx)">Selesai</button></div>`;
+  app.innerHTML=`<div class="bar"><span>${esc(S.nm)} · ${esc(S.kl)}</span><span>${isFinite(remain())?'Sisa <b id="tm" style="color:var(--tx)">--:--</b> · ':''}Pelanggaran: <b id="c">${S.count}</b>/${S.e.max}</span></div><iframe id="f" title="Soal ujian"></iframe><div class="bar"><span>Setelah mengirim jawaban, tekan selesai.</span><button class="sec" id="rl" style="color:var(--tx)">Muat ulang soal</button> <button class="sec" id="fin" style="color:var(--tx)">Selesai</button></div>`;
   $('f').src=S.e.url;
   if(window.Android&&Android.start)Android.start();
   $('rl').onclick=()=>{$('f').src=S.e.url};
@@ -269,7 +285,7 @@ window.addEventListener('blur',()=>{
 });
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(szCheck,1000)});
 window.__nativeLeave=()=>violate('keluar dari aplikasi',false);
-window.__nativeQuit=()=>{if(S&&S.active)slog('SEMAT DIBATALKAN: aplikasi ditutup');};
+window.__nativeQuit=()=>{if(!S||!S.active)return;if(!S.started){S.active=false;clearInterval(S.iv);slog('SEMAT DITOLAK sebelum ujian dimulai');}else slog('SEMAT DIBATALKAN: aplikasi ditutup');};
 setInterval(()=>{if(S&&S.active&&S.lk===2&&!$('lkf'))lockScreen(true)},800);
 document.addEventListener('contextmenu',e=>{if(S&&S.active)e.preventDefault()});
 window.addEventListener('hashchange',()=>location.reload());
