@@ -160,8 +160,18 @@ jobs:
                   return am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
               }
 
+              private void notifyPinned() {
+                  if (w != null) {
+                      w.evaluateJavascript("window.__nativePinned&&window.__nativePinned()", null);
+                  }
+              }
+
               private void startPin() {
-                  if (isPinned()) { pendingPin = false; return; }
+                  if (isPinned()) {
+                      pendingPin = false;
+                      notifyPinned();
+                      return;
+                  }
                   pendingPin = true;
                   try {
                       startLockTask();
@@ -181,7 +191,6 @@ jobs:
                   }
               }
 
-              // Semat dibatalkan atau dilepas saat ujian berjalan: catat, lalu tutup aplikasi.
               private void exitExam() {
                   examActive = false;
                   pendingPin = false;
@@ -201,6 +210,7 @@ jobs:
                       if (!examActive || !pendingPin) return;
                       if (isPinned()) {
                           pendingPin = false;
+                          notifyPinned();
                       } else {
                           exitExam();
                       }
@@ -218,7 +228,7 @@ jobs:
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
                   s.setAllowFileAccess(false);
-                  s.setUserAgentString(s.getUserAgentString() + " UjianApp/6");
+                  s.setUserAgentString(s.getUserAgentString() + " UjianApp/7");
                   CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
                   w.setWebChromeClient(new WebChromeClient());
                   w.setWebViewClient(new WebViewClient() {
@@ -236,11 +246,8 @@ jobs:
               @Override
               public void onWindowFocusChanged(boolean f) {
                   super.onWindowFocusChanged(f);
-                  // Dialog konfirmasi semat sudah ditutup dan layar kembali ke aplikasi
                   if (f && pendingPin) h.postDelayed(checkPin, 1000);
               }
-
-              
 
               @Override
               protected void onPause() {
